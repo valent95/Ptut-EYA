@@ -1,14 +1,14 @@
 <template>
-  <div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-      <h2 class="text-xl font-bold text-[#1c0845]">Gestion des étudiants</h2>
+  <div class="page-container">
+    <div class="page-header">
+      <h2 class="page-title">Gestion des étudiants</h2>
       
-      <div class="flex items-center gap-3">
-        <button class="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#2f0d73] text-[#2f0d73] text-sm font-bold hover:bg-gray-50 transition-all active:scale-95">
+      <div class="button-group">
+        <button class="btn-secondary">
           <Upload class="h-4 w-4" />
           Importer CSV/Excel
         </button>
-        <button class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2f0d73] text-white text-sm font-bold hover:bg-[#1c0845] shadow-lg shadow-purple-900/20 transition-all active:scale-95">
+        <button class="btn-primary">
           <Plus class="h-5 w-5" />
           Ajouter un étudiant
         </button>
@@ -19,28 +19,23 @@
       @dragover.prevent="isDragging = true" 
       @dragleave.prevent="isDragging = false"
       @drop.prevent="handleDrop"
-      :class="[
-        'relative group border-2 border-dashed rounded-[32px] p-16 flex flex-col items-center justify-center transition-all duration-300',
-        isDragging ? 'border-[#7c3aed] bg-purple-50' : 'border-[#e4e0eb] bg-white hover:border-[#7c3aed66]'
-      ]"
+      class="drop-zone"
+      :class="isDragging ? 'drop-zone--active' : ''"
     >
-      <div :class="[
-        'w-20 h-20 rounded-2xl flex items-center justify-center mb-6 transition-colors',
-        isDragging ? 'bg-[#7c3aed] text-white' : 'bg-[#f8f7fa] text-[#5f527a] group-hover:bg-purple-50 group-hover:text-[#7c3aed]'
-      ]">
+      <div class="drop-icon" :class="isDragging ? 'drop-icon--active' : ''">
         <FileSpreadsheet class="h-10 w-10" />
       </div>
 
-      <h3 class="text-xl font-bold text-[#1c0845] mb-2 text-center">
+      <h3 class="drop-title">
         Glissez-déposez votre fichier ici
       </h3>
-      <p class="text-sm text-[#5f527a] mb-8 text-center font-medium">
+      <p class="drop-subtitle">
         Formats acceptés : CSV, Excel (.xlsx, .xls)
       </p>
 
       <button 
         @click="$refs.fileInput.click()"
-        class="px-8 py-3 rounded-xl border-2 border-[#2f0d73] text-[#2f0d73] text-sm font-black hover:bg-[#2f0d73] hover:text-white transition-all shadow-sm"
+        class="btn-secondary"
       >
         Parcourir les fichiers
       </button>
@@ -54,12 +49,12 @@
       />
     </div>
 
-    <div class="bg-[#f8f7fa] border border-[#e4e0eb66] rounded-2xl p-5 flex items-center gap-4">
-      <div class="p-2 bg-white rounded-lg border border-[#e4e0eb66]">
+    <div class="info-box">
+      <div class="info-icon">
         <Info class="h-5 w-5 text-[#2f0d73]" />
       </div>
-      <p class="text-sm text-[#5f527a] font-medium leading-relaxed">
-        <span class="font-bold text-[#1c0845]">Format attendu :</span> 
+      <p class="info-text">
+        <span class="info-label">Format attendu :</span> 
         Nom, Prénom, Email, Promotion (FIE1-5 ou FIA), Parcours (optionnel)
       </p>
     </div>
@@ -92,13 +87,193 @@ const handleFileSelect = (e) => {
 </script>
 
 <style scoped>
-/* Petit effet d'oscillation pour l'icône lors du drag over */
 @keyframes bounce-subtle {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
 
-.border-dashed.bg-purple-50 svg {
-  animation: bounce-subtle 1s infinite ease-in-out;
+/* Conteneur principal */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* En-tête */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+@media (min-width: 768px) {
+  .page-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #1c0845;
+}
+
+.button-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Boutons */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: #2f0d73;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: bold;
+  border: none;
+  box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.2);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: #1c0845;
+}
+
+.btn-primary:active {
+  transform: scale(0.95);
+}
+
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid #2f0d73;
+  color: #2f0d73;
+  font-size: 0.875rem;
+  font-weight: bold;
+  background-color: white;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background-color: #f3f4f6;
+}
+
+.btn-secondary:active {
+  transform: scale(0.95);
+}
+
+/* Zone de dépôt */
+.drop-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #e4e0eb;
+  border-radius: 2rem;
+  padding: 4rem;
+  background-color: white;
+  transition: all 0.3s ease;
+}
+
+.drop-zone:hover {
+  border-color: rgba(124, 58, 237, 0.4);
+}
+
+.drop-zone--active {
+  border-color: #7c3aed;
+  background-color: #f3e8ff;
+}
+
+.drop-icon {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  background-color: #f8f7fa;
+  color: #5f527a;
+  transition: all 0.3s ease;
+}
+
+.drop-zone:hover .drop-icon {
+  background-color: #f3e8ff;
+  color: #7c3aed;
+}
+
+.drop-icon--active {
+  background-color: #7c3aed;
+  color: white;
+}
+
+.drop-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #1c0845;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.drop-subtitle {
+  font-size: 0.875rem;
+  color: #5f527a;
+  margin-bottom: 2rem;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Boîte d'information */
+.info-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background-color: #f8f7fa;
+  border: 1px solid rgba(228, 224, 235, 0.4);
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+.info-icon {
+  padding: 0.5rem;
+  background-color: white;
+  border: 1px solid rgba(228, 224, 235, 0.4);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-text {
+  font-size: 0.875rem;
+  color: #5f527a;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.info-label {
+  font-weight: bold;
+  color: #1c0845;
 }
 </style>

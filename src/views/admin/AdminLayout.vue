@@ -1,20 +1,20 @@
 <template>
-  <div class="relative min-h-screen bg-[#fcfcfc]">
+  <div class="layout-container">
     <AdminSidebar />
 
-    <main class="ml-64 p-8">
-      <header class="flex justify-between items-center mb-8">
+    <main class="layout-main">
+      <header class="layout-header">
         <div>
-          <h1 class="text-2xl font-bold text-[#1c0845]">Administration ISIS</h1>
-          <p class="text-sm text-[#5f527a]">Gestion des évaluations et statistiques</p>
+          <h1 class="header-title">Administration ISIS</h1>
+          <p class="header-subtitle">Gestion des évaluations et statistiques</p>
         </div>
         
-        <div class="flex items-center gap-4">
-          <div class="relative">
-            <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input type="text" placeholder="Rechercher..." class="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20" />
+        <div class="header-actions">
+          <div class="search-wrapper">
+            <Search class="search-icon" />
+            <input type="text" placeholder="Rechercher..." class="search-input" />
           </div>
-          <button class="bg-[#2f0d73] text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
+          <button class="btn-export">
             <Download class="h-4 w-4" />
             Exporter Excel
           </button>
@@ -30,3 +30,93 @@
 import AdminSidebar from '../../components/admin/AdminSidebar.vue';
 import { Search, Download } from 'lucide-vue-next';
 </script>
+
+<style scoped>
+.layout-container {
+  position: relative;
+  min-height: 100vh;
+  background-color: #fcfcfc;
+}
+
+.layout-main {
+  margin-left: 16rem;
+  padding: 2rem;
+}
+
+.layout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.header-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #1c0845;
+}
+
+.header-subtitle {
+  font-size: 0.875rem;
+  color: #5f527a;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.search-wrapper {
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  color: #9ca3af;
+}
+
+.search-input {
+  padding-left: 2.5rem;
+  padding-right: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+}
+
+.btn-export {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #2f0d73;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-export:hover {
+  background-color: #1c0845;
+}
+
+.btn-export:active {
+  transform: scale(0.95);
+}
+</style>

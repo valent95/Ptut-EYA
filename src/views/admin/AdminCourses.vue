@@ -1,64 +1,62 @@
 <template>
-  <div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+  <div class="page-container">
+    <div class="page-header">
       <div>
-        <h2 class="text-xl font-bold text-[#1c0845]">Gestion des enseignements</h2>
-        <p class="text-sm text-[#5f527a] font-medium">Configurez les matières, UE et associations enseignants.</p>
+        <h2 class="page-title">Gestion des enseignements</h2>
+        <p class="page-subtitle">Configurez les matières, UE et associations enseignants.</p>
       </div>
       
-      <button class="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2f0d73] text-white text-sm font-bold hover:bg-[#1c0845] shadow-lg shadow-purple-900/20 transition-all active:scale-95">
+      <button class="btn-new-subject">
         <Plus class="h-5 w-5" />
         Nouvelle matière
       </button>
     </div>
 
-    <div class="grid grid-cols-1 gap-6">
-      <div v-for="ue in teachingUnits" :key="ue.code" 
-           class="bg-white rounded-[32px] border border-[#e4e0eb66] shadow-sm overflow-hidden">
+    <div class="ue-list">
+      <div v-for="ue in teachingUnits" :key="ue.code" class="ue-card">
         
-        <div class="p-6 border-b border-[#e4e0eb66] bg-[#fcfbfc] flex items-center justify-between">
-          <div class="flex items-center gap-5">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-md bg-gradient-to-br from-[#4f46e5] via-[#7c3aed] to-[#d946ef]">
+        <div class="ue-header">
+          <div class="ue-header-content">
+            <div class="ue-icon">
               <component :is="ue.icon" class="w-6 h-6" />
             </div>
             <div>
-              <p class="text-[10px] font-black text-[#8b5cf6] uppercase tracking-[0.15em] mb-0.5">{{ ue.code }}</p>
-              <h3 class="text-lg font-bold text-[#1c0845]">{{ ue.title }}</h3>
+              <p class="ue-code">{{ ue.code }}</p>
+              <h3 class="ue-title">{{ ue.title }}</h3>
             </div>
           </div>
-          <button class="p-2 hover:bg-gray-100 rounded-lg transition-colors text-[#5f527a]">
+          <button class="ue-settings-btn">
             <Settings2 class="h-5 w-5" />
           </button>
         </div>
 
-        <div class="p-4 space-y-2">
-          <div v-for="subject in ue.subjects" :key="subject.code" 
-               class="flex items-center justify-between p-4 rounded-2xl hover:bg-[#f8f7fa] transition-all group border border-transparent hover:border-[#e4e0eb]">
-            <div class="flex items-center gap-4">
-              <div class="w-10 h-10 bg-white border border-[#e4e0eb] rounded-xl flex items-center justify-center text-[#2f0d73]">
+        <div class="subjects-list">
+          <div v-for="subject in ue.subjects" :key="subject.code" class="subject-item">
+            <div class="subject-content">
+              <div class="subject-icon">
                 <BookOpen class="h-5 w-5" />
               </div>
               <div>
-                <h4 class="text-sm font-bold text-[#1c0845]">{{ subject.name }}</h4>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="text-[10px] font-bold text-[#8b5cf6] uppercase tracking-wider">{{ subject.code }}</span>
-                  <span class="text-gray-300">•</span>
-                  <span class="text-xs text-[#5f527a] font-medium">{{ subject.teacher }}</span>
+                <h4 class="subject-name">{{ subject.name }}</h4>
+                <div class="subject-meta">
+                  <span class="subject-code">{{ subject.code }}</span>
+                  <span class="meta-separator">•</span>
+                  <span class="subject-teacher">{{ subject.teacher }}</span>
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button class="p-2 text-[#5f527a] hover:text-[#7c3aed] hover:bg-purple-50 rounded-lg transition-all">
+            <div class="subject-actions">
+              <button class="btn-edit">
                 <Edit3 class="h-4 w-4" />
               </button>
-              <button class="p-2 text-[#5f527a] hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
+              <button class="btn-delete">
                 <Trash2 class="h-4 w-4" />
               </button>
             </div>
           </div>
           
-          <button class="w-full py-3 mt-2 border-2 border-dashed border-[#e4e0eb] rounded-2xl text-[#5f527a] text-xs font-bold hover:border-[#7c3aed66] hover:text-[#7c3aed] hover:bg-purple-50/30 transition-all flex items-center justify-center gap-2">
+          <button class="btn-add-subject">
             <Plus class="h-4 w-4" /> Ajouter une matière à {{ ue.code }}
           </button>
         </div>
@@ -103,3 +101,281 @@ const teachingUnits = [
   }
 ];
 </script>
+
+<style scoped>
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* En-tête */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+@media (min-width: 768px) {
+  .page-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #1c0845;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: #5f527a;
+  font-weight: 500;
+}
+
+.btn-new-subject {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  background-color: #2f0d73;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: bold;
+  border: none;
+  box-shadow: 0 10px 15px -3px rgba(47, 13, 115, 0.2);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btn-new-subject:hover {
+  background-color: #1c0845;
+}
+
+.btn-new-subject:active {
+  transform: scale(0.95);
+}
+
+/* Liste des UE */
+.ue-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.ue-card {
+  background-color: white;
+  border-radius: 2rem;
+  border: 1px solid rgba(228, 224, 235, 0.4);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  overflow: hidden;
+}
+
+/* En-tête de l'UE */
+.ue-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(228, 224, 235, 0.4);
+  background-color: #fcfbfc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ue-header-content {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.ue-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed, #d946ef);
+}
+
+.ue-code {
+  font-size: 0.625rem;
+  font-weight: 900;
+  color: #8b5cf6;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.125rem;
+}
+
+.ue-title {
+  font-size: 1.125rem;
+  font-weight: bold;
+  color: #1c0845;
+}
+
+.ue-settings-btn {
+  padding: 0.5rem;
+  background: none;
+  border: none;
+  border-radius: 0.5rem;
+  color: #5f527a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ue-settings-btn:hover {
+  background-color: #f3f4f6;
+}
+
+/* Liste des matières */
+.subjects-list {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.subject-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.subject-item:hover {
+  background-color: #f8f7fa;
+  border-color: rgba(228, 224, 235, 0.5);
+}
+
+.subject-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.subject-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: white;
+  border: 1px solid rgba(228, 224, 235, 0.5);
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2f0d73;
+  flex-shrink: 0;
+}
+
+.subject-name {
+  font-size: 0.875rem;
+  font-weight: bold;
+  color: #1c0845;
+}
+
+.subject-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.125rem;
+}
+
+.subject-code {
+  font-size: 0.625rem;
+  font-weight: 900;
+  color: #8b5cf6;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.meta-separator {
+  color: #d1d5db;
+}
+
+.subject-teacher {
+  font-size: 0.75rem;
+  color: #5f527a;
+  font-weight: 500;
+}
+
+.subject-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.subject-item:hover .subject-actions {
+  opacity: 1;
+}
+
+.btn-edit {
+  padding: 0.5rem;
+  background: none;
+  border: none;
+  border-radius: 0.5rem;
+  color: #5f527a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-edit:hover {
+  color: #7c3aed;
+  background-color: #f3e8ff;
+}
+
+.btn-delete {
+  padding: 0.5rem;
+  background: none;
+  border: none;
+  border-radius: 0.5rem;
+  color: #5f527a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-delete:hover {
+  color: #dc2626;
+  background-color: #fef2f2;
+}
+
+/* Bouton ajouter matière */
+.btn-add-subject {
+  width: 100%;
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  border: 2px dashed rgba(228, 224, 235, 0.5);
+  border-radius: 1rem;
+  background-color: transparent;
+  color: #5f527a;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-add-subject:hover {
+  border-color: rgba(124, 58, 237, 0.4);
+  color: #7c3aed;
+  background-color: rgba(243, 232, 255, 0.3);
+}
+</style>

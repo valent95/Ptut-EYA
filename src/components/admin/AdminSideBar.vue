@@ -14,23 +14,87 @@ const menuItems = [
 ];
 </script>
 
+<style scoped>
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 16rem;
+  height: 100vh;
+  background-color: white;
+  border-right: 1px solid rgba(228, 224, 235, 0.4);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+}
+
+.sidebar-logo {
+  padding: 2rem;
+}
+
+.logo-image {
+  height: 2.5rem;
+  width: auto;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 2.75rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  border-radius: 0.75rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  border: none;
+  background-color: transparent;
+  color: #5f527a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nav-item:hover {
+  background-color: #f3f4f6;
+}
+
+.nav-item--active {
+  background-color: #2f0d73;
+  color: white;
+}
+
+.nav-item__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+</style>
+
 <template>
-  <aside class="fixed top-0 left-0 w-64 h-screen bg-white border-r border-[#e4e0eb66] flex flex-col z-50">
-    <div class="p-8">
-      <img src="/isis-2.png" alt="Logo" class="h-10 w-auto" />
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="/isis-2.png" alt="Logo" class="logo-image" />
     </div>
 
-    <nav class="flex-1 px-4 space-y-1">
+    <nav class="sidebar-nav">
       <button
         v-for="item in menuItems"
         :key="item.label"
         @click="router.push(item.route)"
-        :class="[
-          'flex items-center gap-3 w-full h-11 px-4 rounded-xl font-medium text-sm transition-all',
-          route.path === item.route ? 'bg-[#2f0d73] text-white' : 'text-[#5f527a] hover:bg-gray-50'
-        ]"
+        class="nav-item"
+        :class="route.path === item.route ? 'nav-item--active' : ''"
       >
-        <component :is="item.icon" class="h-5 w-5" />
+        <component :is="item.icon" class="nav-item__icon" />
         {{ item.label }}
       </button>
     </nav>
