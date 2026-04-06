@@ -1,64 +1,70 @@
 <template>
   <div class="page-container">
+    <!-- Page Header -->
     <div class="page-header">
       <h2 class="page-title">Périodes d'évaluation</h2>
-      <span class="page-subtitle">0 session(s) active(s)</span>
+      <span class="page-subtitle">{{ activeSessions }} session(s) active(s)</span>
     </div>
 
+    <!-- Courses List -->
     <div class="courses-list">
       <div v-for="course in courses" :key="course.code" class="course-card">
-        
-        <div class="course-header">
+        <div class="course-left">
           <div class="course-icon">
             <BookOpen class="h-6 w-6" />
           </div>
-          
-          <div>
-            <div class="course-title-row">
-              <h3 class="course-name">{{ course.code }} — {{ course.name }}</h3>
-            </div>
+
+          <div class="course-info">
+            <h3 class="course-name">{{ course.code }} — {{ course.name }}</h3>
             <div class="course-meta">
               <span class="meta-item">
-                <User class="h-3 w-3" /> {{ course.teacher }}
+                <User class="meta-icon" />
+                {{ course.teacher }}
               </span>
               <span v-if="course.dateRange" class="meta-item">
-                <Calendar class="h-3 w-3" /> {{ course.dateRange }}
+                <Calendar class="meta-icon" />
+                {{ course.dateRange }}
               </span>
             </div>
           </div>
         </div>
 
-        <div class="course-actions">
-          <div class="status-badge" :class="`status-${course.status.toLowerCase().replace(' ', '-')}`">
-            <component :is="statusStyles[course.status].icon" class="h-3 w-3" />
+        <div class="course-right">
+          <div
+            class="status-badge"
+            :class="`status-badge--${statusKey(course.status)}`"
+          >
+            <component :is="statusStyles[course.status].icon" class="status-icon" />
             {{ course.status }}
           </div>
 
-          <button 
+          <button
             @click="openPlanningModal(course)"
-            class="btn-secondary"
+            class="btn-plan"
+            :id="`btn-plan-${course.code}`"
           >
-            <CalendarPlus class="h-4 w-4" />
+            <CalendarPlus class="btn-plan-icon" />
             Planifier
           </button>
         </div>
       </div>
     </div>
 
+    <!-- Planning Modal -->
     <Transition name="fade">
-      <div v-if="isModalOpen" class="modal-overlay">
+      <div v-if="isModalOpen" class="modal-overlay" @click.self="isModalOpen = false">
         <div class="modal-content">
-          <button @click="isModalOpen = false" class="modal-close">
+          <button @click="isModalOpen = false" class="modal-close" id="modal-close-plan">
             <X class="h-5 w-5" />
           </button>
 
           <div class="modal-header">
-            <div class="modal-icon">
+            <div class="modal-icon-wrapper">
               <CalendarDays class="h-5 w-5" />
             </div>
             <h3 class="modal-title">Planifier la session</h3>
           </div>
-          
+
           <p class="modal-subtitle">
             {{ selectedCourse?.code }} — {{ selectedCourse?.name }}
           </p>
@@ -67,7 +73,8 @@
             <div class="form-group">
               <label class="form-label">Statut actuel</label>
               <div class="status-display">
-                <Clock class="h-3 w-3" /> Non planifié
+                <Clock class="status-display-icon" />
+                {{ selectedCourse?.status || 'Non planifié' }}
               </div>
             </div>
 
@@ -76,24 +83,22 @@
                 <label class="form-label">Date d'ouverture</label>
                 <div class="form-input-wrapper">
                   <Calendar class="form-input-icon" />
-                  <input type="date" class="form-input" />
+                  <input type="date" class="form-input" id="input-date-start" />
                 </div>
               </div>
               <div class="form-group">
                 <label class="form-label">Date de clôture</label>
                 <div class="form-input-wrapper">
                   <Calendar class="form-input-icon" />
-                  <input type="date" class="form-input" />
+                  <input type="date" class="form-input" id="input-date-end" />
                 </div>
               </div>
             </div>
 
             <div class="modal-actions">
-              <button @click="isModalOpen = false" class="btn-cancel">
-                Annuler
-              </button>
-              <button class="btn-primary">
-                <Save class="h-4 w-4" />
+              <button @click="isModalOpen = false" class="btn-cancel">Annuler</button>
+              <button class="btn-primary" id="btn-save-plan">
+                <Save class="btn-primary-icon" />
                 Enregistrer
               </button>
             </div>
@@ -105,20 +110,22 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { 
-  BookOpen, User, Calendar, CalendarPlus, CheckCircle2, 
-  Clock, XCircle, X, CalendarDays, Save 
+import { ref, computed } from 'vue';
+import {
+  BookOpen, User, Calendar, CalendarPlus, CheckCircle2,
+  Clock, XCircle, X, CalendarDays, Save
 } from 'lucide-vue-next';
 
-// Statuts et styles correspondants
 const statusStyles = {
-  'Planifié': { bg: 'bg-emerald-50 text-emerald-600 border-emerald-100', icon: CheckCircle2 },
-  'Non planifié': { bg: 'bg-gray-50 text-gray-500 border-gray-100', icon: Clock },
-  'Terminé': { bg: 'bg-red-50 text-red-600 border-red-100', icon: XCircle }
+  'Planifié': { icon: CheckCircle2 },
+  'Non planifié': { icon: Clock },
+  'Terminé': { icon: XCircle }
 };
 
-// Données fictives basées sur la maquette
+const statusKey = (status) => {
+  return status.toLowerCase().replace(/\s/g, '-').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+};
+
 const courses = ref([
   { code: 'MAT501', name: 'Mathématiques Appliquées', teacher: 'Dr. Martin', status: 'Planifié', dateRange: '10 févr. → 28 févr. 2026' },
   { code: 'INF502', name: 'Base de Données', teacher: 'Prof. Leroy', status: 'Planifié', dateRange: '01 mars → 20 mars 2026' },
@@ -128,110 +135,119 @@ const courses = ref([
   { code: 'INF501', name: 'Programmation Orientée Objet', teacher: 'Dr. Bernard', status: 'Terminé', dateRange: '15 janv. → 01 févr. 2026' }
 ]);
 
+const activeSessions = computed(() => {
+  return courses.value.filter(c => c.status === 'Planifié').length;
+});
+
 const isModalOpen = ref(false);
 const selectedCourse = ref(null);
 
 const openPlanningModal = (course) => {
   selectedCourse.value = course;
-  isModalOpen.ref = true;
+  isModalOpen.value = true;
 };
 </script>
 
 <style scoped>
+/* ===== Animations ===== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .fade-enter-active, .fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
 }
 .fade-enter-from, .fade-leave-to {
   opacity: 0;
 }
 
-/* Conteneur principal */
+/* ===== Container ===== */
 .page-container {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  animation: fadeIn 0.5s ease-out;
+  animation: fadeIn 0.4s ease-out;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(1rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* En-tête */
+/* ===== Page Header ===== */
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.5rem;
 }
 
 .page-title {
   font-size: 1.25rem;
-  font-weight: bold;
+  font-weight: 800;
   color: #1c0845;
+  margin: 0;
 }
 
 .page-subtitle {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: #5f527a;
   font-weight: 500;
 }
 
-/* Liste des cours */
+/* ===== Courses List ===== */
 .courses-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
-/* Carte de cours */
 .course-card {
-  background-color: white;
-  padding: 1.25rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(228, 224, 235, 0.4);
-  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  background-color: #fff;
+  padding: 1rem 1.25rem;
+  border-radius: 0.875rem;
+  border: 1px solid #e8e5ee;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.04);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: all 0.3s ease;
+  gap: 1rem;
+  transition: all 0.2s ease;
 }
 
 .course-card:hover {
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  box-shadow: 0 4px 12px 0 rgb(0 0 0 / 0.06);
+  border-color: #d1cde0;
 }
 
-.course-header {
+.course-left {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
   flex: 1;
+  min-width: 0;
 }
 
 .course-icon {
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
   background-color: #2f0d73;
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  box-shadow: 0 10px 15px -3px rgba(47, 13, 115, 0.1);
+  color: #fff;
+  box-shadow: 0 4px 8px rgba(47, 13, 115, 0.15);
   flex-shrink: 0;
 }
 
-.course-title-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.course-info {
+  min-width: 0;
 }
 
 .course-name {
-  font-size: 1rem;
-  font-weight: bold;
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: #1c0845;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .course-meta {
@@ -242,119 +258,101 @@ const openPlanningModal = (course) => {
 }
 
 .meta-item {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   color: #5f527a;
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  font-weight: 500;
 }
 
-.course-actions {
+.meta-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+.course-right {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
+  flex-shrink: 0;
 }
 
-/* Badge de statut */
+/* ===== Status Badge ===== */
 .status-badge {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
+  gap: 0.25rem;
+  padding: 0.2rem 0.625rem;
   border-radius: 9999px;
-  font-size: 0.625rem;
-  font-weight: bold;
+  font-size: 0.5625rem;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border: 1px solid;
+  white-space: nowrap;
 }
 
-.status-planifié {
+.status-icon {
+  width: 0.6875rem;
+  height: 0.6875rem;
+}
+
+.status-badge--planifie {
   background-color: #f0fdf4;
   color: #059669;
   border-color: #dcfce7;
 }
 
-.status-non-planifié {
+.status-badge--non-planifie {
   background-color: #f9fafb;
   color: #6b7280;
   border-color: #f3f4f6;
 }
 
-.status-terminé {
+.status-badge--termine {
   background-color: #fef2f2;
   color: #dc2626;
   border-color: #fee2e2;
 }
 
-/* Boutons */
-.btn-primary {
-  display: flex;
+/* ===== Plan Button ===== */
+.btn-plan {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  background-color: #2f0d73;
-  color: white;
-  font-size: 0.875rem;
-  font-weight: bold;
-  border-radius: 0.75rem;
-  border: none;
-  box-shadow: 0 10px 15px -3px rgba(47, 13, 115, 0.2);
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  background-color: #1c0845;
-}
-
-.btn-secondary {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1.25rem;
-  border: 2px solid #2f0d73;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid #2f0d73;
   color: #2f0d73;
-  font-size: 0.875rem;
-  font-weight: bold;
-  border-radius: 0.75rem;
-  background-color: white;
-  transition: all 0.3s ease;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  background-color: #fff;
   cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  white-space: nowrap;
 }
 
-.btn-secondary:hover {
+.btn-plan:hover {
   background-color: #2f0d73;
-  color: white;
+  color: #fff;
 }
 
-.btn-secondary:active {
-  transform: scale(0.95);
+.btn-plan:active {
+  transform: scale(0.97);
 }
 
-.btn-cancel {
-  padding: 0.625rem 1.5rem;
-  font-size: 0.875rem;
-  font-weight: bold;
-  color: #5f527a;
-  background-color: white;
-  border: none;
-  border-radius: 0.75rem;
-  transition: all 0.3s ease;
-  cursor: pointer;
+.btn-plan-icon {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
-.btn-cancel:hover {
-  background-color: #f3f4f6;
-}
-
-/* Modale */
+/* ===== Modal ===== */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 100;
   display: flex;
   align-items: center;
@@ -365,10 +363,10 @@ const openPlanningModal = (course) => {
 }
 
 .modal-content {
-  background-color: white;
+  background-color: #fff;
   width: 100%;
-  max-width: 32rem;
-  border-radius: 2rem;
+  max-width: 30rem;
+  border-radius: 1.5rem;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   padding: 2rem;
   position: relative;
@@ -376,21 +374,21 @@ const openPlanningModal = (course) => {
 }
 
 @keyframes zoomIn {
-  from { opacity: 0; transform: scale(0.95); }
+  from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
 
 .modal-close {
   position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
+  top: 1.25rem;
+  right: 1.25rem;
   background: none;
   border: none;
   color: #5f527a;
-  padding: 0.5rem;
+  padding: 0.375rem;
   border-radius: 50%;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .modal-close:hover {
@@ -401,10 +399,10 @@ const openPlanningModal = (course) => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.375rem;
 }
 
-.modal-icon {
+.modal-icon-wrapper {
   padding: 0.5rem;
   background-color: #f3e8ff;
   border-radius: 0.5rem;
@@ -415,44 +413,43 @@ const openPlanningModal = (course) => {
 }
 
 .modal-title {
-  font-size: 1.25rem;
-  font-weight: bold;
+  font-size: 1.125rem;
+  font-weight: 700;
   color: #1c0845;
+  margin: 0;
 }
 
 .modal-subtitle {
   font-size: 0.875rem;
-  font-weight: bold;
+  font-weight: 600;
   color: #5f527a;
-  margin-bottom: 1.5rem;
+  margin: 0 0 1.5rem;
 }
 
 .modal-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-/* Formulaire */
 .form-group {
   display: flex;
   flex-direction: column;
+  gap: 0.375rem;
 }
 
 .form-label {
-  display: block;
   font-size: 0.625rem;
-  font-weight: 900;
+  font-weight: 800;
   color: #5f527a;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
+  letter-spacing: 0.08em;
 }
 
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .form-input-wrapper {
@@ -467,24 +464,26 @@ const openPlanningModal = (course) => {
   width: 1rem;
   height: 1rem;
   color: #5f527a;
+  pointer-events: none;
 }
 
 .form-input {
   width: 100%;
-  padding-left: 2.5rem;
-  padding-right: 1rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding: 0.625rem 0.875rem 0.625rem 2.25rem;
   background-color: #f8f7fa;
   border: 1px solid #e4e0eb;
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
   outline: none;
-  transition: all 0.3s ease;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  color: #1c0845;
+  box-sizing: border-box;
 }
 
 .form-input:focus {
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
 }
 
 .status-display {
@@ -496,14 +495,79 @@ const openPlanningModal = (course) => {
   color: #5f527a;
   border-radius: 9999px;
   font-size: 0.625rem;
-  font-weight: bold;
+  font-weight: 700;
   border: 1px solid #e5e7eb;
+  width: fit-content;
+}
+
+.status-display-icon {
+  width: 0.75rem;
+  height: 0.75rem;
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 1rem;
+  gap: 0.625rem;
+  padding-top: 0.5rem;
+}
+
+.btn-cancel {
+  padding: 0.625rem 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #5f527a;
+  background-color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel:hover {
+  background-color: #f3f4f6;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background-color: #2f0d73;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border-radius: 0.625rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(47, 13, 115, 0.2);
+}
+
+.btn-primary:hover { background-color: #1c0845; }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-primary-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .course-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .course-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
